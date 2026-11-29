@@ -1,0 +1,63 @@
+{
+  "command": [
+    "dotnet",
+    "bin/Debug/net8.0/App.dll"
+  ],
+  "expected": {
+    "tiles_per_side": 2,
+    "world_pixels": 512,
+    "locations": [
+      {
+        "label": "Equator origin",
+        "tile": [
+          1,
+          1
+        ],
+        "pixel": [
+          0,
+          0
+        ],
+        "global_pixel": [
+          256,
+          256
+        ],
+        "longitude_wrapped": false,
+        "latitude_clipped": false
+      },
+      {
+        "label": "East seam",
+        "tile": [
+          0,
+          1
+        ],
+        "pixel": [
+          0,
+          0
+        ],
+        "global_pixel": [
+          0,
+          256
+        ],
+        "longitude_wrapped": true,
+        "latitude_clipped": false
+      },
+      {
+        "label": "Southern limit",
+        "tile": [
+          1,
+          1
+        ],
+        "pixel": [
+          64,
+          255
+        ],
+        "global_pixel": [
+          320,
+          511
+        ],
+        "longitude_wrapped": false,
+        "latitude_clipped": true
+      }
+    ]
+  }
+}

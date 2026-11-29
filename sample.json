@@ -1,0 +1,21 @@
+{
+  "zoom": 1,
+  "tile_size": 256,
+  "points": [
+    {
+      "label": "Equator origin",
+      "latitude": 0,
+      "longitude": 0
+    },
+    {
+      "label": "East seam",
+      "latitude": 0,
+      "longitude": 180
+    },
+    {
+      "label": "Southern limit",
+      "latitude": -90,
+      "longitude": 45
+    }
+  ]
+}
