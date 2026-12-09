@@ -7,7 +7,7 @@ try
     Console.WriteLine(JsonSerializer.Serialize(Analyze(data.RootElement)));
     return 0;
 }
-catch (Exception error) when (error is IOException or JsonException or FormatException
+catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or FormatException
                                or ArgumentException or InvalidOperationException
                                or KeyNotFoundException or ArithmeticException or IndexOutOfRangeException)
 {
@@ -19,6 +19,7 @@ static object Analyze(JsonElement data)
 {
     int zoom = data.GetProperty("zoom").GetInt32();
     int tileSize = data.TryGetProperty("tile_size", out var size) ? size.GetInt32() : 256;
+    bool includePixelBounds = data.TryGetProperty("include_pixel_bounds", out var bounds) && bounds.GetBoolean();
     if (zoom < 0 || zoom > 30 || tileSize is not (256 or 512))
         throw new ArgumentException("Use zoom 0 to 30 and tile size 256 or 512.");
     long tilesPerSide = 1L << zoom;
@@ -37,29 +38,41 @@ static object Analyze(JsonElement data)
         double longitude = givenLon % 360;
         if (longitude < -180) longitude += 360;
         if (longitude >= 180) longitude -= 360;
-        double x = (longitude + 180) / 360;
-        double y = (1 - Math.Asinh(Math.Tan(latitude * Math.PI / 180)) / Math.PI) / 2;
-        long pixelX = Math.Clamp((long)Math.Floor(x * worldPixels), 0, worldPixels - 1);
-        long pixelY = Math.Clamp((long)Math.Floor(y * worldPixels), 0, worldPixels - 1);
+        // Round the signed displacement first so a tiny negative offset stays west or north of center.
+        double xOffset = longitude * worldPixels / 360;
+        double yOffset = -Math.Asinh(Math.Tan(latitude * Math.PI / 180)) * worldPixels / (2 * Math.PI);
+        long centeredX = xOffset == 0 && longitude < 0 ? -1 : (long)Math.Floor(xOffset);
+        long centeredY = yOffset == 0 && latitude > 0 ? -1 : (long)Math.Floor(yOffset);
+        long pixelX = Math.Clamp(worldPixels / 2 + centeredX, 0, worldPixels - 1);
+        long pixelY = Math.Clamp(worldPixels / 2 + centeredY, 0, worldPixels - 1);
         long tileX = pixelX / tileSize;
         long tileY = pixelY / tileSize;
         var tile = new[] { tileX, tileY };
-        locations.Add(new { label, tile, pixel = new[] { pixelX % tileSize, pixelY % tileSize },
-            global_pixel = new[] { pixelX, pixelY }, longitude_wrapped = longitude != givenLon,
-            latitude_clipped = latitude != givenLat });
+        var pixel = new[] { pixelX % tileSize, pixelY % tileSize };
+        var global_pixel = new[] { pixelX, pixelY };
+        bool longitude_wrapped = longitude != givenLon;
+        bool latitude_clipped = latitude != givenLat;
+        if (includePixelBounds)
+        {
+            var pixel_bounds = new { west = LongitudeAt(pixelX, worldPixels), east = LongitudeAt(pixelX + 1, worldPixels),
+                                     north = LatitudeAt(pixelY, worldPixels), south = LatitudeAt(pixelY + 1, worldPixels) };
+            locations.Add(new { label, tile, pixel, global_pixel, longitude_wrapped, latitude_clipped, pixel_bounds });
+        }
+        else
+            locations.Add(new { label, tile, pixel, global_pixel, longitude_wrapped, latitude_clipped });
         tileBounds.TryAdd((tileX, tileY), new { tile,
-            west = LongitudeAt(tileX, tilesPerSide), east = LongitudeAt(tileX + 1, tilesPerSide),
-            north = LatitudeAt(tileY, tilesPerSide), south = LatitudeAt(tileY + 1, tilesPerSide) });
+            west = Math.Round(LongitudeAt(tileX, tilesPerSide), 10), east = Math.Round(LongitudeAt(tileX + 1, tilesPerSide), 10),
+            north = Math.Round(LatitudeAt(tileY, tilesPerSide), 10), south = Math.Round(LatitudeAt(tileY + 1, tilesPerSide), 10) });
     }
     if (locations.Count == 0) throw new ArgumentException("Supply at least one coordinate.");
     return new { zoom, tile_size = tileSize, tiles_per_side = tilesPerSide, world_pixels = worldPixels,
         locations, tile_bounds = tileBounds.Values };
 }
 
-static double LongitudeAt(long edge, long tiles) => Math.Round(360.0 * edge / tiles - 180, 10);
+static double LongitudeAt(long edge, long tiles) => 360.0 * (edge - tiles / 2.0) / tiles;
 
 static double LatitudeAt(long edge, long tiles)
 {
-    double mercator = Math.PI * (1 - 2.0 * edge / tiles);
-    return Math.Round(Math.Atan(Math.Sinh(mercator)) * 180 / Math.PI, 10);
+    double mercator = Math.PI * (tiles - 2.0 * edge) / tiles;
+    return Math.Atan(Math.Sinh(mercator)) * 180 / Math.PI;
 }
