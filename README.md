@@ -4,6 +4,14 @@ Convert a Web Mercator point and zoom into tile and pixel coordinates, handling 
 
 ![Sample run from Map Tile Pixel Envelope](docs/demo.webp)
 
+## Interactive explorer
+
+[Open the browser version](https://surfingcoder.com/apps/map-tile-pixel-envelope/) or open `index.html` directly from a local checkout. The page runs offline without a server. Explore the Web Mercator grid. Cross the date line or approach a pole to see longitude wrap and latitude clip.
+
+Use **Download input** to save the current example as JSON for the CLI. Open **Inspect results** for the numerical breakdown. The browser controls cover a bounded example. The command-line interface below supports the full input format.
+
+![Locate a map pixel](docs/explorer.webp)
+
 ## Run
 
 Install .NET 8 SDK and runtime. Run these commands from the repository root.
@@ -22,3 +30,5 @@ Set optional `include_pixel_bounds` to `true` to also include each containing pi
 ## Verify
 
 Run `python check.py` with Python 3.11 or newer after the build step when applicable. The check verifies the bundled scenario and covers valid and invalid inputs and the optional report fields.
+
+After building the CLI as described above, run `node --test explorer.test.cjs` with Node.js 22 or newer to check the interactive model, edge case and exported inputs against the original program.

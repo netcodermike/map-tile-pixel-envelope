@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Tile Pixel Envelope</title>
+<link rel="stylesheet" href="ui.css">
+<script defer src="model.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<main class="explorer">
+  <div class="intro">
+    <div><p class="kicker">Mathematics &nbsp; / &nbsp; Interactive lab</p>
+    <h1>Map Tile Pixel Envelope</h1>
+    <p id="subtitle"></p></div>
+    <a href="https://github.com/netcodermike/map-tile-pixel-envelope" target="_blank" rel="noopener">Project source ↗</a>
+  </div>
+  <div class="workbench">
+    <section class="visual" aria-labelledby="plot-title">
+      <div class="bar"><h2 id="plot-title"></h2><span id="state">Live</span></div>
+      <div id="graphic"></div>
+      <div id="stats" role="status"></div>
+      <p id="caption"></p>
+    </section>
+    <section class="adjust" aria-labelledby="adjust-title">
+      <div class="bar"><h2 id="adjust-title">Explore</h2><button type="button" id="reset">Reset</button></div>
+      <div id="inputs"></div>
+      <p role="alert" id="error" hidden></p>
+      <button type="button" id="save">Download input</button>
+      <small id="help"></small>
+    </section>
+    <details><summary>Inspect results</summary><div id="data" tabindex="0" role="region" aria-label="Detailed results"></div></details>
+  </div>
+</main>
+</body>
+</html>
